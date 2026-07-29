@@ -1,0 +1,16 @@
+{
+  "name": "vega-smartcity-ws-server",
+  "version": "1.0.0",
+  "description": "WebSocket relay server between the ESP32 Smart City dashboard and browser clients, deployable on Render.com",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.17.1"
+  }
+}

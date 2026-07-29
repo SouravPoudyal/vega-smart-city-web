@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>VEGA Smart City Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #1a2233; --accent: #4fd1c5;
+    --text: #eef2f7; --muted: #8ea0b8; --border: #2b3650; --bad: #e05c5c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+  .conn { font-size: 0.78rem; margin-bottom: 16px; }
+  .conn.ok { color: var(--accent); }
+  .conn.bad { color: var(--bad); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 0.95rem; margin: 0 0 12px; color: var(--accent); }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button {
+    font-size: 0.9rem; padding: 12px 6px; border-radius: 10px; border: 1px solid var(--border);
+    background: #232d45; color: var(--text); cursor: pointer;
+  }
+  button.active { background: var(--accent); color: #08221f; border-color: var(--accent); font-weight: 600; }
+  button:active { transform: scale(0.97); }
+  input[type=range] { width: 100%; height: 32px; }
+  input[type=color] { width: 100%; height: 44px; border: none; border-radius: 10px; background: none; }
+  input[type=text] {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f1420; color: var(--text); font-size: 0.95rem; margin-bottom: 8px;
+  }
+  select {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0f1420; color: var(--text); font-size: 0.95rem;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .row label { color: var(--muted); font-size: 0.85rem; }
+  .row .val { color: var(--accent); font-weight: 600; }
+  .sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .sensors div { background: #0f1420; border-radius: 10px; padding: 10px 4px; }
+  .sensors .num { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+  .sensors .lbl { font-size: 0.7rem; color: var(--muted); }
+  .full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>VEGA Smart City Dashboard</h1>
+  <div class="sub">Connected via WebSocket &rarr; Node relay &rarr; ESP32 &rarr; Aries LED matrix</div>
+  <div class="conn bad" id="connStatus">Connecting&hellip;</div>
+
+  <div class="card">
+    <h2>Live Sensors</h2>
+    <div class="sensors">
+      <div><div class="num" id="sTemp">--</div><div class="lbl">TEMP &deg;C</div></div>
+      <div><div class="num" id="sHum">--</div><div class="lbl">HUMIDITY %</div></div>
+      <div><div class="num" id="sSoil">--</div><div class="lbl">SOIL %</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Display Mode</h2>
+    <div class="modes" id="modeButtons">
+      <button data-mode="0">Off</button>
+      <button data-mode="1">Scroll Text</button>
+      <button data-mode="2">Flag</button>
+      <button data-mode="3">Audio EQ</button>
+      <button data-mode="4">Solid Color</button>
+      <button data-mode="5">Festival</button>
+      <button data-mode="6">Figures</button>
+      <button data-mode="7">Temp/Hum</button>
+      <button data-mode="8">Soil</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Scrolling Text</h2>
+    <input type="text" id="word1" placeholder="Word 1" value="VEGA">
+    <input type="text" id="word2" placeholder="Word 2" value="SMART">
+    <input type="text" id="word3" placeholder="Word 3" value="CITY">
+    <button class="full" onclick="sendText()" style="width:100%;margin-bottom:14px;">Update Text</button>
+
+    <div class="row"><label>Scroll Speed</label><span class="val" id="speedVal">0 (Motionless)</span></div>
+    <input type="range" id="speedSlider" min="0" max="100" value="0" step="1" oninput="onSpeedInput(this.value)" onchange="sendSpeed(this.value)">
+
+    <div class="row" style="margin-top:12px;"><label>Text Size</label></div>
+    <div class="modes" id="sizeButtons" style="grid-template-columns:repeat(4,1fr);">
+      <button data-size="0">Small</button>
+      <button data-size="1">Normal</button>
+      <button data-size="2">Large</button>
+      <button data-size="3">Huge</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Solid Color</h2>
+    <input type="color" id="colorPicker" value="#969696" onchange="sendColor(this.value)">
+  </div>
+
+  <div class="card">
+    <h2>Figures</h2>
+    <select id="figureSelect" onchange="sendCmd('FIGURE:' + this.value)">
+      <option value="1">Star, Moon &amp; Flower</option>
+      <option value="2">Heart</option>
+      <option value="3">Diamond</option>
+      <option value="4">Smiley Face</option>
+      <option value="5">Christmas Tree</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Festival Lights</h2>
+    <select id="festivalSelect" onchange="sendCmd('FESTIVAL:' + this.value)">
+      <option value="1">Confetti</option>
+      <option value="2">Rainbow Wave</option>
+      <option value="3">Comet Chase</option>
+      <option value="4">Twinkle</option>
+    </select>
+  </div>
+</div>
+
+<script>
+// If your server requires AUTH_TOKEN, append it here, e.g. by reading
+// it from a prompt() once and stashing it, or hardcoding it for a
+// private kiosk deployment: const TOKEN = "your-shared-secret";
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+
+const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const wsUrl = `${wsProtocol}//${location.host}/ws?role=dashboard` + (TOKEN ? `&token=${encodeURIComponent(TOKEN)}` : '');
+
+let socket;
+let reconnectDelay = 1000;
+
+function connect() {
+  socket = new WebSocket(wsUrl);
+
+  socket.addEventListener('open', () => {
+    setConn(true);
+    reconnectDelay = 1000;
+  });
+
+  socket.addEventListener('close', () => {
+    setConn(false);
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 1.5, 10000);
+  });
+
+  socket.addEventListener('error', () => socket.close());
+
+  socket.addEventListener('message', (event) => {
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'sensor') {
+        document.getElementById('sTemp').textContent = msg.temp;
+        document.getElementById('sHum').textContent = msg.hum;
+        document.getElementById('sSoil').textContent = msg.soil;
+      }
+    } catch (e) { /* ignore malformed messages */ }
+  });
+}
+
+function setConn(ok) {
+  const el = document.getElementById('connStatus');
+  el.textContent = ok ? 'Connected' : 'Disconnected — reconnecting\u2026';
+  el.className = 'conn ' + (ok ? 'ok' : 'bad');
+}
+
+function sendCmd(cmd) {
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ cmd }));
+  }
+}
+
+document.querySelectorAll('#modeButtons button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#modeButtons button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd(btn.dataset.mode);
+  });
+});
+
+document.querySelectorAll('#sizeButtons button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sizeButtons button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd('TEXTSIZE:' + btn.dataset.size);
+  });
+});
+document.querySelector('#sizeButtons button[data-size="1"]').classList.add('active');
+
+function sendText() {
+  const w1 = document.getElementById('word1').value.trim() || 'VEGA';
+  const w2 = document.getElementById('word2').value.trim() || 'SMART';
+  const w3 = document.getElementById('word3').value.trim() || 'CITY';
+  sendCmd(w1 + ' ' + w2 + ' ' + w3);
+}
+
+function onSpeedInput(val) {
+  document.getElementById('speedVal').textContent = (val == 0) ? '0 (Motionless)' : val;
+}
+function sendSpeed(val) {
+  sendCmd('SPEED:' + val);
+}
+
+function sendColor(hex) {
+  sendCmd('COLOR:' + hex.replace('#', '').toUpperCase());
+}
+
+connect();
+</script>
+</body>
+</html>
