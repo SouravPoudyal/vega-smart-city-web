@@ -3,199 +3,457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>VEGA Smart City Dashboard</title>
+<title>VEGA · Smart City Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1420; --panel: #1a2233; --accent: #4fd1c5;
-    --text: #eef2f7; --muted: #8ea0b8; --border: #2b3650; --bad: #e05c5c;
+    --bg: #090d16;
+    --bg-2: #0c1220;
+    --panel: #101828;
+    --panel-hi: #141f36;
+    --border: #21304d;
+    --cyan: #5eead4;
+    --cyan-dim: rgba(94, 234, 212, 0.14);
+    --amber: #ffb454;
+    --magenta: #ff6bd6;
+    --text: #edf2fb;
+    --muted: #7c8bab;
+    --bad: #ff6b6b;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { color-scheme: dark; }
   body {
-    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(94,234,212,0.06) 1px, transparent 0) 0 0 / 22px 22px,
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding: 18px 14px 40px;
+    min-height: 100vh;
   }
-  .wrap { max-width: 480px; margin: 0 auto; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
-  .conn { font-size: 0.78rem; margin-bottom: 16px; }
-  .conn.ok { color: var(--accent); }
-  .conn.bad { color: var(--bad); }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  .wrap { max-width: 500px; margin: 0 auto; }
+
+  /* ---------- Header / brand ---------- */
+  .brandbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
   }
-  .card h2 { font-size: 0.95rem; margin: 0 0 12px; color: var(--accent); }
-  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  button {
-    font-size: 0.9rem; padding: 12px 6px; border-radius: 10px; border: 1px solid var(--border);
-    background: #232d45; color: var(--text); cursor: pointer;
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .matrix-mark {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2.5px;
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
   }
-  button.active { background: var(--accent); color: #08221f; border-color: var(--accent); font-weight: 600; }
-  button:active { transform: scale(0.97); }
-  input[type=range] { width: 100%; height: 32px; }
-  input[type=color] { width: 100%; height: 44px; border: none; border-radius: 10px; background: none; }
+  .matrix-mark span {
+    background: var(--cyan);
+    border-radius: 1.5px;
+    opacity: 0.15;
+    animation: pixelPulse 3.4s ease-in-out infinite;
+  }
+  .matrix-mark span:nth-child(2n) { animation-delay: 0.5s; }
+  .matrix-mark span:nth-child(3n) { animation-delay: 1.1s; background: var(--amber); }
+  .matrix-mark span:nth-child(5n) { animation-delay: 1.7s; background: var(--magenta); }
+  .matrix-mark span:nth-child(7n) { animation-delay: 0.2s; }
+  .matrix-mark span:nth-child(9n) { animation-delay: 2.3s; }
+  @keyframes pixelPulse {
+    0%, 100% { opacity: 0.12; }
+    45% { opacity: 1; }
+    55% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .matrix-mark span { animation: none; opacity: 0.6; }
+  }
+  .brand-text h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .brand-text h1 span {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--cyan);
+    margin-top: 3px;
+  }
+
+  .status-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .status-pill .led {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--bad);
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+  .status-pill.ok { color: var(--cyan); border-color: rgba(94,234,212,0.3); }
+  .status-pill.ok .led {
+    background: var(--cyan);
+    box-shadow: 0 0 8px 1px var(--cyan);
+    animation: ledBeat 2s ease-in-out infinite;
+  }
+  @keyframes ledBeat { 0%,100%{ opacity:1 } 50%{ opacity:0.5 } }
+
+  /* ---------- Panels ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: "";
+    position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan-dim), transparent);
+  }
+  .panel h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel h2 svg { width: 14px; height: 14px; color: var(--cyan); flex: none; }
+
+  /* ---------- Sensor strip ---------- */
+  .sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sensor {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 6px 10px;
+    text-align: center;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .sensor.flash { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 16px -2px var(--cyan); }
+  .sensor .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .sensor .unit { color: var(--cyan); font-size: 0.9rem; font-weight: 500; }
+  .sensor .lbl {
+    font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-top: 4px;
+  }
+
+  /* ---------- Icon button grid (modes / figures / festival) ---------- */
+  .igrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ibtn {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 12px 4px 10px; color: var(--muted); cursor: pointer;
+    font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .ibtn svg { width: 20px; height: 20px; stroke: currentColor; }
+  .ibtn:active { transform: scale(0.96); }
+  .ibtn.active {
+    color: var(--bg);
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px -4px var(--cyan);
+    font-weight: 600;
+  }
+
+  /* ---------- Text panel ---------- */
   input[type=text] {
-    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: #0f1420; color: var(--text); font-size: 0.95rem; margin-bottom: 8px;
+    width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg-2); color: var(--text); font-size: 0.9rem; margin-bottom: 8px;
+    font-family: 'Inter', sans-serif;
   }
-  select {
-    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
-    background: #0f1420; color: var(--text); font-size: 0.95rem;
+  input[type=text]:focus, input[type=range]:focus-visible, .ibtn:focus-visible, .chip:focus-visible, .swatch:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
   }
-  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .row label { color: var(--muted); font-size: 0.85rem; }
-  .row .val { color: var(--accent); font-weight: 600; }
-  .sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-  .sensors div { background: #0f1420; border-radius: 10px; padding: 10px 4px; }
-  .sensors .num { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
-  .sensors .lbl { font-size: 0.7rem; color: var(--muted); }
-  .full { grid-column: 1 / -1; }
+  .btn-primary {
+    width: 100%; padding: 11px; border-radius: var(--radius-sm); border: 1px solid var(--cyan);
+    background: var(--cyan-dim); color: var(--cyan); font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; margin-bottom: 16px; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.02em;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .row label { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .row .val { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-weight: 600; font-size: 0.85rem; }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 28px; background: transparent; margin-bottom: 14px;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; background: var(--border); border-radius: 3px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; margin-top: -8px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--cyan); border: 3px solid var(--bg-2); box-shadow: 0 0 10px -1px var(--cyan);
+  }
+  input[type=range]::-moz-range-track { height: 4px; background: var(--border); border-radius: 3px; }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); border: 3px solid var(--bg-2);
+  }
+
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chip {
+    padding: 9px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg-2); color: var(--muted); font-size: 0.72rem; font-weight: 600;
+    text-align: center; cursor: pointer; font-family: 'JetBrains Mono', monospace;
+  }
+  .chip.active { color: var(--bg); background: var(--amber); border-color: var(--amber); }
+
+  /* ---------- Color panel ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+  .swatch {
+    aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border); cursor: pointer;
+    padding: 0; position: relative;
+  }
+  .swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--text); }
+  .color-custom { display: flex; align-items: center; gap: 10px; }
+  .color-custom input[type=color] {
+    flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: none; padding: 0;
+    cursor: pointer;
+  }
+  .color-custom input[type=color]::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
+  .color-custom input[type=color]::-webkit-color-swatch { border: 2px solid var(--border); border-radius: 50%; }
+  .color-custom .hint { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .foot {
+    text-align: center; color: var(--muted); font-size: 0.66rem; letter-spacing: 0.05em;
+    margin-top: 18px; font-family: 'JetBrains Mono', monospace;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>VEGA Smart City Dashboard</h1>
-  <div class="sub">Connected via WebSocket &rarr; Node relay &rarr; ESP32 &rarr; Aries LED matrix</div>
-  <div class="conn bad" id="connStatus">Connecting&hellip;</div>
 
-  <div class="card">
-    <h2>Live Sensors</h2>
+  <div class="brandbar">
+    <div class="brand">
+      <div class="matrix-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="brand-text">
+        <h1>VEGA<span>SMART CITY CONTROL</span></h1>
+      </div>
+    </div>
+    <div class="status-pill" id="connStatus"><span class="led"></span><span id="connText">Connecting</span></div>
+  </div>
+
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/></svg>Live Telemetry</h2>
     <div class="sensors">
-      <div><div class="num" id="sTemp">--</div><div class="lbl">TEMP &deg;C</div></div>
-      <div><div class="num" id="sHum">--</div><div class="lbl">HUMIDITY %</div></div>
-      <div><div class="num" id="sSoil">--</div><div class="lbl">SOIL %</div></div>
+      <div class="sensor" id="cardTemp"><div class="num"><span id="sTemp">--</span><span class="unit">&deg;C</span></div><div class="lbl">Temp</div></div>
+      <div class="sensor" id="cardHum"><div class="num"><span id="sHum">--</span><span class="unit">%</span></div><div class="lbl">Humidity</div></div>
+      <div class="sensor" id="cardSoil"><div class="num"><span id="sSoil">--</span><span class="unit">%</span></div><div class="lbl">Soil</div></div>
     </div>
   </div>
 
-  <div class="card">
-    <h2>Display Mode</h2>
-    <div class="modes" id="modeButtons">
-      <button data-mode="0">Off</button>
-      <button data-mode="1">Scroll Text</button>
-      <button data-mode="2">Flag</button>
-      <button data-mode="3">Audio EQ</button>
-      <button data-mode="4">Solid Color</button>
-      <button data-mode="5">Festival</button>
-      <button data-mode="6">Figures</button>
-      <button data-mode="7">Temp/Hum</button>
-      <button data-mode="8">Soil</button>
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M9 16.5v3.5M15 16.5v3.5" stroke-linecap="round"/></svg>Display Mode</h2>
+    <div class="igrid" id="modeButtons">
+      <button class="ibtn" data-mode="0"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Off</button>
+      <button class="ibtn" data-mode="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h13M3 12h9M3 17h13"/><path d="M18 15l3-3-3-3" stroke-linejoin="round"/></svg>Scroll</button>
+      <button class="ibtn" data-mode="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3v18"/><path d="M5 4h13l-3 4 3 4H5"/></svg>Flag</button>
+      <button class="ibtn" data-mode="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18V10M9 18V5M14 18v-9M19 18v-6"/></svg>EQ</button>
+      <button class="ibtn" data-mode="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>Solid</button>
+      <button class="ibtn" data-mode="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>Festival</button>
+      <button class="ibtn" data-mode="6"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</button>
+      <button class="ibtn" data-mode="7"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M10 13.5V4a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/></svg>Temp/Hum</button>
+      <button class="ibtn" data-mode="8"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-3 7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 3 8 7 11Z"/><path d="M12 13v-3M12 10c0-2-2-2-2-4"/></svg>Soil</button>
     </div>
   </div>
 
-  <div class="card">
-    <h2>Scrolling Text</h2>
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h13M3 12h9M4 17h13"/><path d="M19 15l3-3-3-3"/></svg>Scrolling Text</h2>
     <input type="text" id="word1" placeholder="Word 1" value="VEGA">
     <input type="text" id="word2" placeholder="Word 2" value="SMART">
     <input type="text" id="word3" placeholder="Word 3" value="CITY">
-    <button class="full" onclick="sendText()" style="width:100%;margin-bottom:14px;">Update Text</button>
+    <button class="btn-primary" onclick="sendText()">Update Text</button>
 
-    <div class="row"><label>Scroll Speed</label><span class="val" id="speedVal">0 (Motionless)</span></div>
+    <div class="row"><label>Scroll Speed</label><span class="val" id="speedVal">0 · Static</span></div>
     <input type="range" id="speedSlider" min="0" max="100" value="0" step="1" oninput="onSpeedInput(this.value)" onchange="sendSpeed(this.value)">
 
-    <div class="row" style="margin-top:12px;"><label>Text Size</label></div>
-    <div class="modes" id="sizeButtons" style="grid-template-columns:repeat(4,1fr);">
-      <button data-size="0">Small</button>
-      <button data-size="1">Normal</button>
-      <button data-size="2">Large</button>
-      <button data-size="3">Huge</button>
+    <div class="row" style="margin-top:2px;"><label>Text Size</label></div>
+    <div class="chips" id="sizeButtons">
+      <button class="chip" data-size="0">S</button>
+      <button class="chip" data-size="1">M</button>
+      <button class="chip" data-size="2">L</button>
+      <button class="chip" data-size="3">XL</button>
     </div>
   </div>
 
-  <div class="card">
-    <h2>Solid Color</h2>
-    <input type="color" id="colorPicker" value="#969696" onchange="sendColor(this.value)">
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>Solid Color</h2>
+    <div class="swatches" id="presetSwatches">
+      <button class="swatch" style="background:#ff6b6b" data-hex="FF6B6B" aria-label="Red"></button>
+      <button class="swatch" style="background:#ffb454" data-hex="FFB454" aria-label="Amber"></button>
+      <button class="swatch" style="background:#f6e05e" data-hex="F6E05E" aria-label="Yellow"></button>
+      <button class="swatch" style="background:#5eead4" data-hex="5EEAD4" aria-label="Cyan"></button>
+      <button class="swatch" style="background:#5b8def" data-hex="5B8DEF" aria-label="Blue"></button>
+      <button class="swatch" style="background:#ff6bd6" data-hex="FF6BD6" aria-label="Magenta"></button>
+    </div>
+    <div class="color-custom">
+      <input type="color" id="colorPicker" value="#969696" onchange="sendColor(this.value)">
+      <span class="hint">Or pick a custom color</span>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Figures</h2>
-    <select id="figureSelect" onchange="sendCmd('FIGURE:' + this.value)">
-      <option value="1">Star, Moon &amp; Flower</option>
-      <option value="2">Heart</option>
-      <option value="3">Diamond</option>
-      <option value="4">Smiley Face</option>
-      <option value="5">Christmas Tree</option>
-    </select>
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</h2>
+    <div class="igrid" id="figureButtons">
+      <button class="ibtn" data-figure="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.6 3.8L18 8l-3 2.7.7 4.3-3.7-2-3.7 2 .7-4.3L6 8l4.4-1.2z"/></svg>Star</button>
+      <button class="ibtn" data-figure="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12.5 21c3-4 8-8.5 8-13a5 5 0 0 0-8-4 5 5 0 0 0-8 4c0 4.5 5 9 8 13Z"/></svg>Heart</button>
+      <button class="ibtn" data-figure="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>Diamond</button>
+      <button class="ibtn" data-figure="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></svg>Smiley</button>
+      <button class="ibtn" data-figure="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 5h-2l3 5h-2.5l3 5H7.5l3-5H8l3-5H9z"/><path d="M11 17v4M9 21h6"/></svg>Tree</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Festival Lights</h2>
-    <select id="festivalSelect" onchange="sendCmd('FESTIVAL:' + this.value)">
-      <option value="1">Confetti</option>
-      <option value="2">Rainbow Wave</option>
-      <option value="3">Comet Chase</option>
-      <option value="4">Twinkle</option>
-    </select>
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>Festival Lights</h2>
+    <div class="igrid" id="festivalButtons">
+      <button class="ibtn" data-festival="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="16" y="6" width="3" height="3" rx="1"/><rect x="6" y="16" width="3" height="3" rx="1"/><rect x="15" y="15" width="4" height="4" rx="1"/></svg>Confetti</button>
+      <button class="ibtn" data-festival="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c2-6 6-9 9-9s7 3 9 9"/></svg>Rainbow</button>
+      <button class="ibtn" data-festival="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18L15 7"/><path d="M15 7h5v5"/></svg>Comet</button>
+      <button class="ibtn" data-festival="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg>Twinkle</button>
+    </div>
   </div>
+
+  <div class="foot">UART · 115200 baud · Aries link</div>
 </div>
 
 <script>
-// If your server requires AUTH_TOKEN, append it here, e.g. by reading
-// it from a prompt() once and stashing it, or hardcoding it for a
-// private kiosk deployment: const TOKEN = "your-shared-secret";
 const TOKEN = new URLSearchParams(location.search).get('token') || '';
-
 const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const wsUrl = `${wsProtocol}//${location.host}/ws?role=dashboard` + (TOKEN ? `&token=${encodeURIComponent(TOKEN)}` : '');
 
 let socket;
 let reconnectDelay = 1000;
+let lastValues = { temp: '--', hum: '--', soil: '--' };
 
 function connect() {
   socket = new WebSocket(wsUrl);
-
-  socket.addEventListener('open', () => {
-    setConn(true);
-    reconnectDelay = 1000;
-  });
-
+  socket.addEventListener('open', () => { setConn(true); reconnectDelay = 1000; });
   socket.addEventListener('close', () => {
     setConn(false);
     setTimeout(connect, reconnectDelay);
     reconnectDelay = Math.min(reconnectDelay * 1.5, 10000);
   });
-
   socket.addEventListener('error', () => socket.close());
-
   socket.addEventListener('message', (event) => {
     try {
       const msg = JSON.parse(event.data);
-      if (msg.type === 'sensor') {
-        document.getElementById('sTemp').textContent = msg.temp;
-        document.getElementById('sHum').textContent = msg.hum;
-        document.getElementById('sSoil').textContent = msg.soil;
-      }
-    } catch (e) { /* ignore malformed messages */ }
+      if (msg.type === 'sensor') updateSensors(msg);
+    } catch (e) {}
   });
 }
 
 function setConn(ok) {
-  const el = document.getElementById('connStatus');
-  el.textContent = ok ? 'Connected' : 'Disconnected — reconnecting\u2026';
-  el.className = 'conn ' + (ok ? 'ok' : 'bad');
+  const pill = document.getElementById('connStatus');
+  document.getElementById('connText').textContent = ok ? 'Live' : 'Reconnecting';
+  pill.className = 'status-pill' + (ok ? ' ok' : '');
 }
 
-function sendCmd(cmd) {
-  if (socket && socket.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ cmd }));
+function updateSensors(msg) {
+  flashIfChanged('cardTemp', 'sTemp', msg.temp);
+  flashIfChanged('cardHum', 'sHum', msg.hum);
+  flashIfChanged('cardSoil', 'sSoil', msg.soil);
+}
+function flashIfChanged(cardId, valId, newVal) {
+  const el = document.getElementById(valId);
+  const card = document.getElementById(cardId);
+  if (el.textContent !== String(newVal)) {
+    el.textContent = newVal;
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 500);
   }
 }
 
-document.querySelectorAll('#modeButtons button').forEach(btn => {
+function sendCmd(cmd) {
+  if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ cmd }));
+}
+
+document.querySelectorAll('#modeButtons .ibtn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#modeButtons button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#modeButtons .ibtn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     sendCmd(btn.dataset.mode);
   });
 });
 
-document.querySelectorAll('#sizeButtons button').forEach(btn => {
+document.querySelectorAll('#sizeButtons .chip').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#sizeButtons button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#sizeButtons .chip').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     sendCmd('TEXTSIZE:' + btn.dataset.size);
   });
 });
-document.querySelector('#sizeButtons button[data-size="1"]').classList.add('active');
+document.querySelector('#sizeButtons .chip[data-size="1"]').classList.add('active');
+
+document.querySelectorAll('#figureButtons .ibtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#figureButtons .ibtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd('FIGURE:' + btn.dataset.figure);
+  });
+});
+
+document.querySelectorAll('#festivalButtons .ibtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#festivalButtons .ibtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd('FESTIVAL:' + btn.dataset.festival);
+  });
+});
+
+document.querySelectorAll('#presetSwatches .swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#presetSwatches .swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd('COLOR:' + btn.dataset.hex);
+  });
+});
 
 function sendText() {
   const w1 = document.getElementById('word1').value.trim() || 'VEGA';
@@ -205,13 +463,12 @@ function sendText() {
 }
 
 function onSpeedInput(val) {
-  document.getElementById('speedVal').textContent = (val == 0) ? '0 (Motionless)' : val;
+  document.getElementById('speedVal').textContent = (val == 0) ? '0 · Static' : val + ' / 100';
 }
-function sendSpeed(val) {
-  sendCmd('SPEED:' + val);
-}
+function sendSpeed(val) { sendCmd('SPEED:' + val); }
 
 function sendColor(hex) {
+  document.querySelectorAll('#presetSwatches .swatch').forEach(b => b.classList.remove('active'));
   sendCmd('COLOR:' + hex.replace('#', '').toUpperCase());
 }
 
