@@ -125,6 +125,39 @@
   }
   @keyframes ledBeat { 0%,100%{ opacity:1 } 50%{ opacity:0.5 } }
 
+  /* ---------- Tab switcher ---------- */
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 0.82rem; letter-spacing: 0.02em; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  /* ---------- History / graph panel ---------- */
+  .history-legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .lg-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+  }
+  .lg-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #historyChart { width: 100%; height: 220px; display: block; border-radius: var(--radius-md); background: var(--bg-2); }
+  .history-foot {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted);
+  }
+  .btn-clear {
+    padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg-2); color: var(--muted); font-size: 0.68rem; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .btn-clear:active { transform: scale(0.96); }
+
   /* ---------- Panels ---------- */
   .panel {
     background: var(--panel);
@@ -274,6 +307,7 @@
         "mode    text"
         "mode    color"
         "figures festival"
+        "history history"
         "foot    foot";
       gap: 16px;
       align-items: start;
@@ -285,8 +319,13 @@
     .panel-color    { grid-area: color; }
     .panel-figures  { grid-area: figures; }
     .panel-festival { grid-area: festival; }
+    .panel-history  { grid-area: history; }
     .foot { grid-area: foot; margin-top: 4px; }
     .panel { margin-bottom: 0; padding: 20px; }
+    /* Plenty of room on desktop — show Control + History together
+       instead of switching, so the graph doesn't hide behind a tab. */
+    .tabs { display: none; }
+    .tab-view, .tab-view.active { display: contents; }
 
     .brand-text h1 { font-size: 1.35rem; }
     .matrix-mark { width: 50px; height: 50px; }
@@ -326,6 +365,13 @@
     </div>
     <div class="status-pill" id="connStatus"><span class="led"></span><span id="connText">Connecting</span></div>
   </div>
+
+  <div class="tabs" id="topTabs" role="tablist">
+    <button class="tab-btn active" data-tab="control" role="tab" aria-selected="true">Control</button>
+    <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">History</button>
+  </div>
+
+  <div class="tab-view active" id="tabControl">
 
   <div class="panel panel-sensors">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/></svg>Live Telemetry</h2>
@@ -388,6 +434,10 @@
 
   <div class="panel panel-figures">
     <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</h2>
+    <div class="chips" id="figureModeButtons" style="grid-template-columns:repeat(2,1fr); margin-bottom:10px;">
+      <button class="chip active" data-figmode="1">Animated</button>
+      <button class="chip" data-figmode="0">Static</button>
+    </div>
     <div class="igrid" id="figureButtons">
       <button class="ibtn" data-figure="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.6 3.8L18 8l-3 2.7.7 4.3-3.7-2-3.7 2 .7-4.3L6 8l4.4-1.2z"/></svg>Star</button>
       <button class="ibtn" data-figure="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12.5 21c3-4 8-8.5 8-13a5 5 0 0 0-8-4 5 5 0 0 0-8 4c0 4.5 5 9 8 13Z"/></svg>Heart</button>
@@ -406,6 +456,24 @@
       <button class="ibtn" data-festival="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg>Twinkle</button>
     </div>
   </div>
+
+  </div><!-- /#tabControl -->
+
+  <div class="tab-view" id="tabHistory">
+    <div class="panel panel-history">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 19V9M12 19V5M17 19v-7"/></svg>Sensor History</h2>
+      <div class="history-legend">
+        <span class="lg-item"><span class="lg-dot" style="background:var(--amber)"></span>Temp &deg;C</span>
+        <span class="lg-item"><span class="lg-dot" style="background:var(--cyan)"></span>Humidity %</span>
+        <span class="lg-item"><span class="lg-dot" style="background:var(--magenta)"></span>Soil %</span>
+      </div>
+      <canvas id="historyChart" height="220"></canvas>
+      <div class="history-foot">
+        <span id="historyCount">0 readings</span>
+        <button class="btn-clear" onclick="clearHistory()">Clear</button>
+      </div>
+    </div>
+  </div><!-- /#tabHistory -->
 
   <div class="foot">UART · 115200 baud · Aries link</div>
 </div>
@@ -446,7 +514,130 @@ function updateSensors(msg) {
   flashIfChanged('cardTemp', 'sTemp', msg.temp);
   flashIfChanged('cardHum', 'sHum', msg.hum);
   flashIfChanged('cardSoil', 'sSoil', msg.soil);
+  recordHistory(msg.temp, msg.hum, msg.soil);
 }
+
+// ---------- Tabs ----------
+document.querySelectorAll('#topTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#topTabs .tab-btn').forEach(b => {
+      b.classList.remove('active'); b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+    document.getElementById('tabControl').classList.toggle('active', btn.dataset.tab === 'control');
+    document.getElementById('tabHistory').classList.toggle('active', btn.dataset.tab === 'history');
+    if (btn.dataset.tab === 'history') drawHistoryChart();
+  });
+});
+
+// ---------- Sensor history graph ----------
+// Kept in memory only (no localStorage — see artifact/browser-storage
+// notes), capped so the chart stays readable and the array doesn't
+// grow unbounded during a long session.
+const HISTORY_MAX = 120;
+const history = { t: [], temp: [], hum: [], soil: [] };
+
+function recordHistory(temp, hum, soil) {
+  let nTemp = parseFloat(temp), nHum = parseFloat(hum), nSoil = parseFloat(soil);
+  // Firmware sends -1 for a failed/invalid DHT11 or soil-probe read —
+  // treat that as "no data" (a gap in the line) rather than a real value.
+  if (isNaN(nTemp) || nTemp < 0) nTemp = NaN;
+  if (isNaN(nHum) || nHum < 0) nHum = NaN;
+  if (isNaN(nSoil) || nSoil < 0) nSoil = NaN;
+  if (isNaN(nTemp) && isNaN(nHum) && isNaN(nSoil)) return; // nothing usable yet
+  history.t.push(Date.now());
+  history.temp.push(isNaN(nTemp) ? null : nTemp);
+  history.hum.push(isNaN(nHum) ? null : nHum);
+  history.soil.push(isNaN(nSoil) ? null : nSoil);
+  if (history.t.length > HISTORY_MAX) {
+    history.t.shift(); history.temp.shift(); history.hum.shift(); history.soil.shift();
+  }
+  document.getElementById('historyCount').textContent = history.t.length + ' readings';
+  if (document.getElementById('tabHistory').classList.contains('active') ||
+      window.matchMedia('(min-width: 860px)').matches) {
+    drawHistoryChart();
+  }
+}
+
+function clearHistory() {
+  history.t.length = 0; history.temp.length = 0; history.hum.length = 0; history.soil.length = 0;
+  document.getElementById('historyCount').textContent = '0 readings';
+  drawHistoryChart();
+}
+
+function drawHistoryChart() {
+  const canvas = document.getElementById('historyChart');
+  const wrap = canvas.parentElement;
+  const cssWidth = wrap.clientWidth;
+  const cssHeight = 220;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  canvas.style.width = cssWidth + 'px';
+  canvas.style.height = cssHeight + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const pad = { l: 30, r: 8, t: 10, b: 18 };
+  const plotW = cssWidth - pad.l - pad.r;
+  const plotH = cssHeight - pad.t - pad.b;
+
+  if (history.t.length < 2) {
+    ctx.fillStyle = 'rgba(124,139,171,0.7)';
+    ctx.font = '12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Waiting for sensor readings…', cssWidth / 2, cssHeight / 2);
+    return;
+  }
+
+  // Shared 0-100 vertical scale fits Temp(°C), Humidity(%) and Soil(%)
+  // on one chart without per-series rescaling.
+  const yMin = 0, yMax = 100;
+
+  // Gridlines
+  ctx.strokeStyle = 'rgba(43,54,80,0.7)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(124,139,171,0.8)';
+  ctx.font = '9px JetBrains Mono, monospace';
+  ctx.textAlign = 'right';
+  [0, 25, 50, 75, 100].forEach(v => {
+    const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssWidth - pad.r, y); ctx.stroke();
+    ctx.fillText(String(v), pad.l - 4, y + 3);
+  });
+
+  function plotSeries(values, color) {
+    ctx.beginPath();
+    let started = false;
+    values.forEach((v, i) => {
+      const x = pad.l + (i / (values.length - 1)) * plotW;
+      if (v === null) { started = false; return; }
+      const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  plotSeries(history.temp, getCssVar('--amber'));
+  plotSeries(history.hum, getCssVar('--cyan'));
+  plotSeries(history.soil, getCssVar('--magenta'));
+}
+
+function getCssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('tabHistory').classList.contains('active') ||
+      window.matchMedia('(min-width: 860px)').matches) {
+    drawHistoryChart();
+  }
+});
 function flashIfChanged(cardId, valId, newVal) {
   const el = document.getElementById(valId);
   const card = document.getElementById(cardId);
@@ -477,6 +668,14 @@ document.querySelectorAll('#sizeButtons .chip').forEach(btn => {
   });
 });
 document.querySelector('#sizeButtons .chip[data-size="1"]').classList.add('active');
+
+document.querySelectorAll('#figureModeButtons .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#figureModeButtons .chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sendCmd('FIGUREMODE:' + btn.dataset.figmode);
+  });
+});
 
 document.querySelectorAll('#figureButtons .ibtn').forEach(btn => {
   btn.addEventListener('click', () => {
