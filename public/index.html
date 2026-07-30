@@ -2,480 +2,420 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>VEGA · Smart City Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEGA · Pixel Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #090d16;
-    --bg-2: #0c1220;
-    --panel: #101828;
-    --panel-hi: #141f36;
-    --border: #21304d;
-    --cyan: #5eead4;
-    --cyan-dim: rgba(94, 234, 212, 0.14);
-    --amber: #ffb454;
-    --magenta: #ff6bd6;
-    --text: #edf2fb;
-    --muted: #7c8bab;
-    --bad: #ff6b6b;
-    --radius-lg: 18px;
-    --radius-md: 12px;
-    --radius-sm: 8px;
+
+  :root{
+    --bg:#0A0D12;
+    --grid-line: rgba(255,255,255,0.025);
+    --panel:#12161D;
+    --panel-2:#171C25;
+    --line:#232B38;
+    --copper:#C97A4A;
+    --copper-ink:#1A0F08;
+    --cyan:#5FE1E8;
+    --magenta:#FF57C6;
+    --amber:#FFC24B;
+    --text:#EAF0F6;
+    --muted:#7C8AA0;
+    --radius:16px;
+    --radius-sm:10px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { color-scheme: dark; }
-  body {
-    margin: 0;
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
     background:
-      radial-gradient(circle at 1px 1px, rgba(94,234,212,0.06) 1px, transparent 0) 0 0 / 22px 22px,
-      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
-    background-color: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    padding: 18px 14px 40px;
-    min-height: 100vh;
-  }
-  .wrap { max-width: 500px; margin: 0 auto; }
-
-  /* ---------- Header / brand ---------- */
-  .brandbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .matrix-mark {
-    flex: none;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 2.5px;
-    width: 44px;
-    height: 44px;
-    padding: 5px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-  .matrix-mark span {
-    background: var(--cyan);
-    border-radius: 1.5px;
-    opacity: 0.15;
-    animation: pixelPulse 3.4s ease-in-out infinite;
-  }
-  .matrix-mark span:nth-child(2n) { animation-delay: 0.5s; }
-  .matrix-mark span:nth-child(3n) { animation-delay: 1.1s; background: var(--amber); }
-  .matrix-mark span:nth-child(5n) { animation-delay: 1.7s; background: var(--magenta); }
-  .matrix-mark span:nth-child(7n) { animation-delay: 0.2s; }
-  .matrix-mark span:nth-child(9n) { animation-delay: 2.3s; }
-  @keyframes pixelPulse {
-    0%, 100% { opacity: 0.12; }
-    45% { opacity: 1; }
-    55% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .matrix-mark span { animation: none; opacity: 0.6; }
-  }
-  .brand-text h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    margin: 0;
-    line-height: 1.1;
-  }
-  .brand-text h1 span {
-    display: block;
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    color: var(--cyan);
-    margin-top: 3px;
+      radial-gradient(1100px 520px at 18% -8%, rgba(95,225,232,0.07), transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, rgba(255,87,198,0.05), transparent 55%),
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 26px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 26px),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
   }
 
-  .status-pill {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    letter-spacing: 0.03em;
-    padding: 7px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .status-pill .led {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--bad);
-    box-shadow: 0 0 0 rgba(0,0,0,0);
-  }
-  .status-pill.ok { color: var(--cyan); border-color: rgba(94,234,212,0.3); }
-  .status-pill.ok .led {
-    background: var(--cyan);
-    box-shadow: 0 0 8px 1px var(--cyan);
-    animation: ledBeat 2s ease-in-out infinite;
-  }
-  @keyframes ledBeat { 0%,100%{ opacity:1 } 50%{ opacity:0.5 } }
-
-  /* ---------- Tab switcher ---------- */
-  .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    margin-bottom: 12px;
-  }
-  .tab-btn {
-    padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);
-    background: var(--panel); color: var(--muted); font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600; font-size: 0.82rem; letter-spacing: 0.02em; cursor: pointer;
-  }
-  .tab-btn.active { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
-  .tab-view { display: none; }
-  .tab-view.active { display: block; }
-
-  /* ---------- History / graph panel ---------- */
-  .history-legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
-  .lg-item {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace;
-  }
-  .lg-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  #historyChart { width: 100%; height: 220px; display: block; border-radius: var(--radius-md); background: var(--bg-2); }
-  .history-foot {
-    display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted);
-  }
-  .btn-clear {
-    padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--bg-2); color: var(--muted); font-size: 0.68rem; cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .btn-clear:active { transform: scale(0.96); }
-
-  /* ---------- Panels ---------- */
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    margin-bottom: 12px;
-    position: relative;
-    overflow: hidden;
-  }
-  .panel::before {
-    content: "";
-    position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--cyan-dim), transparent);
-  }
-  .panel h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin: 0 0 12px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .panel h2 svg { width: 14px; height: 14px; color: var(--cyan); flex: none; }
-
-  /* ---------- Sensor strip ---------- */
-  .sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .sensor {
-    background: var(--bg-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px 6px 10px;
-    text-align: center;
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
-  }
-  .sensor.flash { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 16px -2px var(--cyan); }
-  .sensor .num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1.35rem;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.15;
-  }
-  .sensor .unit { color: var(--cyan); font-size: 0.9rem; font-weight: 500; }
-  .sensor .lbl {
-    font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--muted); margin-top: 4px;
+  button, input{ font-family:inherit; }
+  button{ cursor:pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible{
+    outline:2px solid var(--cyan); outline-offset:2px; border-radius:4px;
   }
 
-  /* ---------- Icon button grid (modes / figures / festival) ---------- */
-  .igrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .ibtn {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-md);
-    padding: 12px 4px 10px; color: var(--muted); cursor: pointer;
-    font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 500;
-    transition: all 0.15s ease;
-  }
-  .ibtn svg { width: 20px; height: 20px; stroke: currentColor; }
-  .ibtn:active { transform: scale(0.96); }
-  .ibtn.active {
-    color: var(--bg);
-    background: var(--cyan);
-    border-color: var(--cyan);
-    box-shadow: 0 0 18px -4px var(--cyan);
-    font-weight: 600;
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
   }
 
-  /* ---------- Text panel ---------- */
-  input[type=text] {
-    width: 100%; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--bg-2); color: var(--text); font-size: 0.9rem; margin-bottom: 8px;
-    font-family: 'Inter', sans-serif;
-  }
-  input[type=text]:focus, input[type=range]:focus-visible, .ibtn:focus-visible, .chip:focus-visible, .swatch:focus-visible {
-    outline: 2px solid var(--cyan); outline-offset: 2px;
-  }
-  .btn-primary {
-    width: 100%; padding: 11px; border-radius: var(--radius-sm); border: 1px solid var(--cyan);
-    background: var(--cyan-dim); color: var(--cyan); font-weight: 600; font-size: 0.85rem;
-    cursor: pointer; margin-bottom: 16px; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.02em;
-  }
-  .btn-primary:active { transform: scale(0.98); }
+  .wrap{ max-width:1180px; margin:0 auto; padding:22px 18px 56px; }
 
-  .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .row label { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
-  .row .val { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-weight: 600; font-size: 0.85rem; }
+  /* ---------- Top bar ---------- */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:2px 2px 20px; }
+  .brand{ display:flex; align-items:center; gap:11px; }
+  .brand-mark{
+    width:38px; height:38px; border-radius:9px; flex:none;
+    background:linear-gradient(150deg, var(--panel-2), var(--panel));
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--copper);
+  }
+  .brand-text .name{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:1.02rem; letter-spacing:0.09em; line-height:1.1; }
+  .brand-text .tag{ font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:var(--muted); letter-spacing:0.03em; }
 
-  input[type=range] {
-    -webkit-appearance: none; width: 100%; height: 28px; background: transparent; margin-bottom: 14px;
+  .link-pill{
+    display:flex; align-items:center; gap:8px; padding:8px 13px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel);
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); letter-spacing:0.04em;
   }
-  input[type=range]::-webkit-slider-runnable-track {
-    height: 4px; background: var(--border); border-radius: 3px;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; margin-top: -8px; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--cyan); border: 3px solid var(--bg-2); box-shadow: 0 0 10px -1px var(--cyan);
-  }
-  input[type=range]::-moz-range-track { height: 4px; background: var(--border); border-radius: 3px; }
-  input[type=range]::-moz-range-thumb {
-    width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); border: 3px solid var(--bg-2);
-  }
+  .link-pill .dot{ width:7px; height:7px; border-radius:50%; background:#465064; flex:none; }
+  .link-pill.ok{ color:var(--cyan); border-color:rgba(95,225,232,0.32); }
+  .link-pill.ok .dot{ background:var(--cyan); box-shadow:0 0 8px var(--cyan); animation:dotpulse 2.2s ease-in-out infinite; }
+  @keyframes dotpulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
 
-  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .chip {
-    padding: 9px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--bg-2); color: var(--muted); font-size: 0.72rem; font-weight: 600;
-    text-align: center; cursor: pointer; font-family: 'JetBrains Mono', monospace;
+  /* ---------- Hero / matrix mirror ---------- */
+  .hero{
+    position:relative; border:1px solid var(--line); border-radius:var(--radius);
+    background:linear-gradient(180deg, var(--panel), var(--bg));
+    overflow:hidden; margin-bottom:18px;
   }
-  .chip.active { color: var(--bg); background: var(--amber); border-color: var(--amber); }
-
-  /* ---------- Color panel ---------- */
-  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
-  .swatch {
-    aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border); cursor: pointer;
-    padding: 0; position: relative;
+  .hero::before, .hero::after{
+    content:''; position:absolute; width:7px; height:7px; border-radius:50%;
+    background:#05070A; border:1px solid var(--line); top:12px; z-index:2;
   }
-  .swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--text); }
-  .color-custom { display: flex; align-items: center; gap: 10px; }
-  .color-custom input[type=color] {
-    flex: none; width: 48px; height: 48px; border: none; border-radius: 50%; background: none; padding: 0;
-    cursor: pointer;
+  .hero::before{ left:12px; }
+  .hero::after{ right:12px; }
+  .hero-top{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:18px; flex-wrap:wrap;
+    padding:26px 26px 22px;
   }
-  .color-custom input[type=color]::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
-  .color-custom input[type=color]::-webkit-color-swatch { border: 2px solid var(--border); border-radius: 50%; }
-  .color-custom .hint { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
-
-  .foot {
-    text-align: center; color: var(--muted); font-size: 0.66rem; letter-spacing: 0.05em;
-    margin-top: 18px; font-family: 'JetBrains Mono', monospace;
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; letter-spacing:0.16em;
+    color:var(--copper); text-transform:uppercase;
   }
+  .hero h1{
+    font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:clamp(1.5rem,3.6vw,2.3rem);
+    margin:8px 0 6px; letter-spacing:0.005em; line-height:1.08;
+  }
+  .hero p{ color:var(--muted); font-size:0.88rem; max-width:44ch; margin:0; line-height:1.5; }
+  .hero-stat{ font-family:'JetBrains Mono',monospace; text-align:right; }
+  .hero-stat .modelbl{ font-size:0.64rem; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; }
+  .hero-stat .modeval{ font-size:1.5rem; color:var(--cyan); font-weight:700; text-transform:uppercase; letter-spacing:0.03em; }
 
-  /* ---------- Desktop / large screens ---------- */
-  @media (min-width: 860px) {
-    body { padding: 40px 24px 60px; }
-    .wrap {
-      max-width: 1080px;
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      grid-template-areas:
-        "brand   brand"
-        "sensors sensors"
-        "mode    text"
-        "mode    color"
-        "figures festival"
-        "history history"
-        "foot    foot";
-      gap: 16px;
-      align-items: start;
-    }
-    .brandbar { grid-area: brand; margin-bottom: 0; }
-    .panel-sensors  { grid-area: sensors; }
-    .panel-mode     { grid-area: mode; }
-    .panel-text     { grid-area: text; }
-    .panel-color    { grid-area: color; }
-    .panel-figures  { grid-area: figures; }
-    .panel-festival { grid-area: festival; }
-    .panel-history  { grid-area: history; }
-    .foot { grid-area: foot; margin-top: 4px; }
-    .panel { margin-bottom: 0; padding: 20px; }
-    /* Plenty of room on desktop — show Control + History together
-       instead of switching, so the graph doesn't hide behind a tab. */
-    .tabs { display: none; }
-    .tab-view, .tab-view.active { display: contents; }
+  .matrix-mirror{
+    display:grid; gap:3px; padding:16px 18px 20px; background:#05070A;
+    border-top:1px solid var(--line);
+  }
+  .matrix-mirror .px{ aspect-ratio:1; border-radius:2px; background:#141922; }
 
-    .brand-text h1 { font-size: 1.35rem; }
-    .matrix-mark { width: 50px; height: 50px; }
-    .sensors { gap: 14px; }
-    .sensor { padding: 18px 8px 14px; }
-    .sensor .num { font-size: 1.7rem; }
-    .igrid { gap: 10px; }
-    .ibtn { padding: 16px 6px 13px; font-size: 0.72rem; }
-    .ibtn svg { width: 22px; height: 22px; }
+  /* ---------- Layout ---------- */
+  .console-grid{ display:grid; grid-template-columns:272px 1fr; gap:16px; align-items:start; }
+  @media (max-width:860px){ .console-grid{ grid-template-columns:1fr; } }
+
+  .module{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 18px 20px; margin-bottom:16px;
+  }
+  .module:last-child{ margin-bottom:0; }
+  .module-head{ display:flex; align-items:center; gap:9px; margin-bottom:14px; }
+  .module-head svg{ width:16px; height:16px; color:var(--copper); flex:none; }
+  .module-head h2{
+    font-family:'Chakra Petch',sans-serif; font-size:0.76rem; font-weight:600;
+    letter-spacing:0.1em; text-transform:uppercase; margin:0; color:var(--text);
   }
 
-  /* Hover states only for real pointers, so touch devices don't get stuck "hover" styling */
-  @media (hover: hover) and (pointer: fine) {
-    .ibtn:hover { border-color: var(--cyan); color: var(--text); }
-    .ibtn.active:hover { color: var(--bg); }
-    .chip:hover { border-color: var(--amber); color: var(--text); }
-    .chip.active:hover { color: var(--bg); }
-    .swatch:hover { border-color: var(--text); transform: scale(1.06); }
-    .btn-primary:hover { background: rgba(94,234,212,0.22); }
+  /* ---------- Telemetry ---------- */
+  .telemetry{ display:grid; gap:9px; }
+  .tcell{
+    display:flex; align-items:baseline; justify-content:space-between; padding:12px 14px;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:var(--radius-sm);
+    transition:box-shadow .2s;
   }
+  .tcell .lbl{ font-size:0.68rem; color:var(--muted); letter-spacing:0.05em; text-transform:uppercase; }
+  .tcell .val{ font-family:'JetBrains Mono',monospace; font-size:1.25rem; font-weight:700; }
+  .tcell .val .unit{ font-size:0.66rem; font-weight:400; color:var(--muted); margin-left:2px; }
+  .tcell.temp .val{ color:var(--amber); }
+  .tcell.hum .val{ color:var(--cyan); }
+  .tcell.soil .val{ color:var(--magenta); }
+  .tcell.flash{ animation:tflash .55s ease; }
+  @keyframes tflash{ 0%{ box-shadow:0 0 0 0 rgba(95,225,232,0.45); } 100%{ box-shadow:0 0 0 9px rgba(95,225,232,0); } }
+
+  /* ---------- Keypad (mode / figures / festival) ---------- */
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .key{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    padding:12px 4px; background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+    color:var(--muted); font-size:0.65rem; font-weight:600; letter-spacing:0.01em;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .key svg{ width:18px; height:18px; }
+  .key:hover{ border-color:var(--line); color:var(--text); background:#1b212c; }
+  .keypad.c-cyan .key.active{ background:linear-gradient(180deg, rgba(95,225,232,0.16), rgba(95,225,232,0.03)); border-color:var(--cyan); color:var(--cyan); }
+  .keypad.c-magenta .key.active{ background:linear-gradient(180deg, rgba(255,87,198,0.16), rgba(255,87,198,0.03)); border-color:var(--magenta); color:var(--magenta); }
+  .keypad.c-amber .key.active{ background:linear-gradient(180deg, rgba(255,194,75,0.16), rgba(255,194,75,0.03)); border-color:var(--amber); color:var(--amber); }
+  .key.active svg{ filter:drop-shadow(0 0 4px currentColor); }
+
+  /* ---------- Tabs ---------- */
+  .tabstrip{
+    display:inline-flex; gap:3px; padding:4px; background:var(--panel-2);
+    border:1px solid var(--line); border-radius:999px; margin-bottom:16px;
+  }
+  .tabstrip button{
+    border:none; background:transparent; color:var(--muted);
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; letter-spacing:0.06em;
+    padding:8px 18px; border-radius:999px; text-transform:uppercase;
+  }
+  .tabstrip button.active{ background:var(--copper); color:var(--copper-ink); font-weight:700; }
+  .tabview{ display:none; }
+  .tabview.active{ display:block; }
+
+  /* ---------- Text module ---------- */
+  .field-row{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+  input[type=text]{
+    background:var(--panel-2); border:1px solid var(--line); border-radius:8px;
+    padding:10px 11px; color:var(--text); font-family:'JetBrains Mono',monospace;
+    font-size:0.82rem; text-transform:uppercase; width:100%;
+  }
+  input[type=text]::placeholder{ color:#4b5a72; text-transform:none; }
+  .btn-send{
+    width:100%; padding:12px; border:none; border-radius:9px; background:var(--copper);
+    color:var(--copper-ink); font-weight:700; font-size:0.86rem; letter-spacing:0.01em;
+    margin-top:2px;
+  }
+  .btn-send:hover{ filter:brightness(1.08); }
+
+  .subrow{ margin-top:16px; }
+  .subrow-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .subrow-head .lbl{ font-size:0.68rem; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; }
+  .subrow-head .rval{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--copper); }
+  input[type=range]{ width:100%; accent-color:var(--copper); }
+
+  .chiprow{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .chip{
+    padding:9px 4px; border:1px solid var(--line); background:var(--panel-2); border-radius:8px;
+    color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:0.72rem;
+  }
+  .chip.active{ border-color:var(--copper); color:var(--copper); background:rgba(201,122,74,0.1); }
+
+  /* ---------- Color module ---------- */
+  .color-row{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  input[type=color]{
+    width:48px; height:48px; border:1px solid var(--line); border-radius:11px;
+    background:var(--panel-2); padding:3px; flex:none;
+  }
+  .color-hint{ font-size:0.78rem; color:var(--muted); line-height:1.4; }
+  .swatchrow{ display:flex; gap:9px; flex-wrap:wrap; }
+  .swatch{
+    width:30px; height:30px; border-radius:50%; border:2px solid var(--line); position:relative;
+  }
+  .swatch.active{ border-color:var(--bg); box-shadow:0 0 0 2px currentColor; }
+
+  /* ---------- Rocker (figure animate/static) ---------- */
+  .rocker{
+    display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:999px;
+    overflow:hidden; margin-bottom:14px;
+  }
+  .rocker button{
+    border:none; background:var(--panel-2); color:var(--muted); padding:9px;
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .rocker button.active{ background:var(--magenta); color:#2a0619; font-weight:700; }
+
+  /* ---------- Signal log ---------- */
+  .legend-row{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px; font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); }
+  .legend-row i{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  #historyChart{ width:100%; height:240px; display:block; background:#05070A; border:1px solid var(--line); border-radius:10px; }
+  .history-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); }
+  .btn-clear{ padding:7px 13px; border-radius:8px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted); font-size:0.68rem; }
+  .btn-clear:hover{ color:var(--text); border-color:var(--line); }
+
+  .foot{
+    text-align:center; margin-top:26px; font-family:'JetBrains Mono',monospace;
+    font-size:0.68rem; color:#4b5a72; letter-spacing:0.05em;
+  }
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="brandbar">
+  <div class="topbar">
     <div class="brand">
-      <div class="matrix-mark" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
       </div>
       <div class="brand-text">
-        <h1>VEGA<span>SMART CITY CONTROL</span></h1>
+        <div class="name">VEGA CONSOLE</div>
+        <div class="tag">Aries LED matrix &middot; UART link</div>
       </div>
     </div>
-    <div class="status-pill" id="connStatus"><span class="led"></span><span id="connText">Connecting</span></div>
+    <div class="link-pill" id="connStatus"><span class="dot"></span><span id="connText">Connecting</span></div>
   </div>
 
-  <div class="tabs" id="topTabs" role="tablist">
-    <button class="tab-btn active" data-tab="control" role="tab" aria-selected="true">Control</button>
-    <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">History</button>
-  </div>
-
-  <div class="tab-view active" id="tabControl">
-
-  <div class="panel panel-sensors">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/></svg>Live Telemetry</h2>
-    <div class="sensors">
-      <div class="sensor" id="cardTemp"><div class="num"><span id="sTemp">--</span><span class="unit">&deg;C</span></div><div class="lbl">Temp</div></div>
-      <div class="sensor" id="cardHum"><div class="num"><span id="sHum">--</span><span class="unit">%</span></div><div class="lbl">Humidity</div></div>
-      <div class="sensor" id="cardSoil"><div class="num"><span id="sSoil">--</span><span class="unit">%</span></div><div class="lbl">Soil</div></div>
-    </div>
-  </div>
-
-  <div class="panel panel-mode">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M9 16.5v3.5M15 16.5v3.5" stroke-linecap="round"/></svg>Display Mode</h2>
-    <div class="igrid" id="modeButtons">
-      <button class="ibtn" data-mode="0"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Off</button>
-      <button class="ibtn" data-mode="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h13M3 12h9M3 17h13"/><path d="M18 15l3-3-3-3" stroke-linejoin="round"/></svg>Scroll</button>
-      <button class="ibtn" data-mode="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3v18"/><path d="M5 4h13l-3 4 3 4H5"/></svg>Flag</button>
-      <button class="ibtn" data-mode="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18V10M9 18V5M14 18v-9M19 18v-6"/></svg>EQ</button>
-      <button class="ibtn" data-mode="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>Solid</button>
-      <button class="ibtn" data-mode="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>Festival</button>
-      <button class="ibtn" data-mode="6"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</button>
-      <button class="ibtn" data-mode="7"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M10 13.5V4a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/></svg>Temp/Hum</button>
-      <button class="ibtn" data-mode="8"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-3 7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 3 8 7 11Z"/><path d="M12 13v-3M12 10c0-2-2-2-2-4"/></svg>Soil</button>
-    </div>
-  </div>
-
-  <div class="panel panel-text">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h13M3 12h9M4 17h13"/><path d="M19 15l3-3-3-3"/></svg>Scrolling Text</h2>
-    <input type="text" id="word1" placeholder="Word 1" value="VEGA">
-    <input type="text" id="word2" placeholder="Word 2" value="SMART">
-    <input type="text" id="word3" placeholder="Word 3" value="CITY">
-    <button class="btn-primary" onclick="sendText()">Update Text</button>
-
-    <div class="row"><label>Scroll Speed</label><span class="val" id="speedVal">0 · Static</span></div>
-    <input type="range" id="speedSlider" min="0" max="100" value="0" step="1" oninput="onSpeedInput(this.value)" onchange="sendSpeed(this.value)">
-
-    <div class="row" style="margin-top:2px;"><label>Text Size</label></div>
-    <div class="chips" id="sizeButtons">
-      <button class="chip" data-size="0">S</button>
-      <button class="chip" data-size="1">M</button>
-      <button class="chip" data-size="2">L</button>
-      <button class="chip" data-size="3">XL</button>
-    </div>
-  </div>
-
-  <div class="panel panel-color">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>Solid Color</h2>
-    <div class="swatches" id="presetSwatches">
-      <button class="swatch" style="background:#ff6b6b" data-hex="FF6B6B" aria-label="Red"></button>
-      <button class="swatch" style="background:#ffb454" data-hex="FFB454" aria-label="Amber"></button>
-      <button class="swatch" style="background:#f6e05e" data-hex="F6E05E" aria-label="Yellow"></button>
-      <button class="swatch" style="background:#5eead4" data-hex="5EEAD4" aria-label="Cyan"></button>
-      <button class="swatch" style="background:#5b8def" data-hex="5B8DEF" aria-label="Blue"></button>
-      <button class="swatch" style="background:#ff6bd6" data-hex="FF6BD6" aria-label="Magenta"></button>
-    </div>
-    <div class="color-custom">
-      <input type="color" id="colorPicker" value="#969696" onchange="sendColor(this.value)">
-      <span class="hint">Or pick a custom color</span>
-    </div>
-  </div>
-
-  <div class="panel panel-figures">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</h2>
-    <div class="chips" id="figureModeButtons" style="grid-template-columns:repeat(2,1fr); margin-bottom:10px;">
-      <button class="chip active" data-figmode="1">Animated</button>
-      <button class="chip" data-figmode="0">Static</button>
-    </div>
-    <div class="igrid" id="figureButtons">
-      <button class="ibtn" data-figure="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.6 3.8L18 8l-3 2.7.7 4.3-3.7-2-3.7 2 .7-4.3L6 8l4.4-1.2z"/></svg>Star</button>
-      <button class="ibtn" data-figure="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12.5 21c3-4 8-8.5 8-13a5 5 0 0 0-8-4 5 5 0 0 0-8 4c0 4.5 5 9 8 13Z"/></svg>Heart</button>
-      <button class="ibtn" data-figure="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>Diamond</button>
-      <button class="ibtn" data-figure="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></svg>Smiley</button>
-      <button class="ibtn" data-figure="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 5h-2l3 5h-2.5l3 5H7.5l3-5H8l3-5H9z"/><path d="M11 17v4M9 21h6"/></svg>Tree</button>
-    </div>
-  </div>
-
-  <div class="panel panel-festival">
-    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>Festival Lights</h2>
-    <div class="igrid" id="festivalButtons">
-      <button class="ibtn" data-festival="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="16" y="6" width="3" height="3" rx="1"/><rect x="6" y="16" width="3" height="3" rx="1"/><rect x="15" y="15" width="4" height="4" rx="1"/></svg>Confetti</button>
-      <button class="ibtn" data-festival="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c2-6 6-9 9-9s7 3 9 9"/></svg>Rainbow</button>
-      <button class="ibtn" data-festival="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18L15 7"/><path d="M15 7h5v5"/></svg>Comet</button>
-      <button class="ibtn" data-festival="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg>Twinkle</button>
-    </div>
-  </div>
-
-  </div><!-- /#tabControl -->
-
-  <div class="tab-view" id="tabHistory">
-    <div class="panel panel-history">
-      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 19V9M12 19V5M17 19v-7"/></svg>Sensor History</h2>
-      <div class="history-legend">
-        <span class="lg-item"><span class="lg-dot" style="background:var(--amber)"></span>Temp &deg;C</span>
-        <span class="lg-item"><span class="lg-dot" style="background:var(--cyan)"></span>Humidity %</span>
-        <span class="lg-item"><span class="lg-dot" style="background:var(--magenta)"></span>Soil %</span>
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-eyebrow">24 &times; 32 RGB matrix &middot; remote control</div>
+        <h1>Command the wall.</h1>
+        <p>Every button here talks straight to the physical pixel grid over its live link — the strip below mirrors that same light, at console scale.</p>
       </div>
-      <canvas id="historyChart" height="220"></canvas>
-      <div class="history-foot">
-        <span id="historyCount">0 readings</span>
-        <button class="btn-clear" onclick="clearHistory()">Clear</button>
+      <div class="hero-stat">
+        <div class="modelbl">Active mode</div>
+        <div class="modeval" id="heroModeName">Off</div>
       </div>
     </div>
-  </div><!-- /#tabHistory -->
+    <div class="matrix-mirror" id="matrixMirror" aria-hidden="true"></div>
+  </div>
 
-  <div class="foot">UART · 115200 baud · Aries link</div>
+  <div class="console-grid">
+
+    <!-- ===== Sidebar: persistent gauges ===== -->
+    <div>
+      <div class="module">
+        <div class="module-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3"/></svg>
+          <h2>Telemetry</h2>
+        </div>
+        <div class="telemetry">
+          <div class="tcell temp" id="cardTemp"><span class="lbl">Temp</span><span class="val"><span id="sTemp">--</span><span class="unit">&deg;C</span></span></div>
+          <div class="tcell hum" id="cardHum"><span class="lbl">Humidity</span><span class="val"><span id="sHum">--</span><span class="unit">%</span></span></div>
+          <div class="tcell soil" id="cardSoil"><span class="lbl">Soil</span><span class="val"><span id="sSoil">--</span><span class="unit">%</span></span></div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M9 16.5v3.5M15 16.5v3.5" stroke-linecap="round"/></svg>
+          <h2>Mode select</h2>
+        </div>
+        <div class="keypad c-cyan" id="modeButtons">
+          <button class="key" data-mode="0"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Off</button>
+          <button class="key" data-mode="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h13M3 12h9M3 17h13"/><path d="M18 15l3-3-3-3" stroke-linejoin="round"/></svg>Scroll</button>
+          <button class="key" data-mode="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3v18"/><path d="M5 4h13l-3 4 3 4H5"/></svg>Flag</button>
+          <button class="key" data-mode="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18V10M9 18V5M14 18v-9M19 18v-6"/></svg>EQ</button>
+          <button class="key" data-mode="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>Solid</button>
+          <button class="key" data-mode="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>Festival</button>
+          <button class="key" data-mode="6"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Figures</button>
+          <button class="key" data-mode="7"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M10 13.5V4a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/></svg>Temp/Hum</button>
+          <button class="key" data-mode="8"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-3 7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 3 8 7 11Z"/><path d="M12 13v-3M12 10c0-2-2-2-2-4"/></svg>Soil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Main: tabbed modules ===== -->
+    <div>
+      <div class="tabstrip" id="tabStrip">
+        <button class="active" data-tab="console">Console</button>
+        <button data-tab="log">Signal log</button>
+      </div>
+
+      <div class="tabview active" id="tabConsole">
+
+        <div class="module">
+          <div class="module-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h13M3 12h9M3 17h13" stroke-linecap="round"/><path d="M18 15l3-3-3-3" stroke-linejoin="round"/></svg>
+            <h2>Scroll text</h2>
+          </div>
+          <div class="field-row">
+            <input type="text" id="word1" placeholder="Word 1" value="VEGA">
+            <input type="text" id="word2" placeholder="Word 2" value="SMART">
+            <input type="text" id="word3" placeholder="Word 3" value="CITY">
+          </div>
+          <button class="btn-send" onclick="sendText()">Send to matrix</button>
+
+          <div class="subrow">
+            <div class="subrow-head"><span class="lbl">Speed</span><span class="rval" id="speedVal">0 &middot; Static</span></div>
+            <input type="range" id="speedSlider" min="0" max="100" value="0" step="1" oninput="onSpeedInput(this.value)" onchange="sendSpeed(this.value)">
+          </div>
+
+          <div class="subrow">
+            <div class="subrow-head"><span class="lbl">Size</span></div>
+            <div class="chiprow" id="sizeButtons">
+              <button class="chip" data-size="0">S</button>
+              <button class="chip" data-size="1">M</button>
+              <button class="chip" data-size="2">L</button>
+              <button class="chip" data-size="3">XL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="module">
+          <div class="module-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>
+            <h2>Solid color</h2>
+          </div>
+          <div class="color-row">
+            <input type="color" id="colorPicker" value="#969696" onchange="sendColor(this.value)">
+            <div class="color-hint">Pick any shade, or tap a preset below.</div>
+          </div>
+          <div class="swatchrow" id="presetSwatches">
+            <button class="swatch" style="background:#ff6b6b;color:#ff6b6b" data-hex="FF6B6B" aria-label="Red"></button>
+            <button class="swatch" style="background:#ffb454;color:#ffb454" data-hex="FFB454" aria-label="Amber"></button>
+            <button class="swatch" style="background:#f6e05e;color:#f6e05e" data-hex="F6E05E" aria-label="Yellow"></button>
+            <button class="swatch" style="background:#5eead4;color:#5eead4" data-hex="5EEAD4" aria-label="Cyan"></button>
+            <button class="swatch" style="background:#5b8def;color:#5b8def" data-hex="5B8DEF" aria-label="Blue"></button>
+            <button class="swatch" style="background:#ff6bd6;color:#ff6bd6" data-hex="FF6BD6" aria-label="Magenta"></button>
+          </div>
+        </div>
+
+        <div class="module">
+          <div class="module-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>
+            <h2>Figures</h2>
+          </div>
+          <div class="rocker" id="figureModeButtons">
+            <button class="active" data-figmode="1">Animated</button>
+            <button data-figmode="0">Static</button>
+          </div>
+          <div class="keypad c-magenta" id="figureButtons">
+            <button class="key" data-figure="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.6 3.8L18 8l-3 2.7.7 4.3-3.7-2-3.7 2 .7-4.3L6 8l4.4-1.2z"/></svg>Star</button>
+            <button class="key" data-figure="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12.5 21c3-4 8-8.5 8-13a5 5 0 0 0-8-4 5 5 0 0 0-8 4c0 4.5 5 9 8 13Z"/></svg>Heart</button>
+            <button class="key" data-figure="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>Diamond</button>
+            <button class="key" data-figure="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></svg>Smiley</button>
+            <button class="key" data-figure="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 5h-2l3 5h-2.5l3 5H7.5l3-5H8l3-5H9z"/><path d="M11 17v4M9 21h6"/></svg>Tree</button>
+          </div>
+        </div>
+
+        <div class="module">
+          <div class="module-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>
+            <h2>Festival lights</h2>
+          </div>
+          <div class="keypad c-amber" id="festivalButtons">
+            <button class="key" data-festival="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="16" y="6" width="3" height="3" rx="1"/><rect x="6" y="16" width="3" height="3" rx="1"/><rect x="15" y="15" width="4" height="4" rx="1"/></svg>Confetti</button>
+            <button class="key" data-festival="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c2-6 6-9 9-9s7 3 9 9"/></svg>Rainbow</button>
+            <button class="key" data-festival="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 18L15 7"/><path d="M15 7h5v5"/></svg>Comet</button>
+            <button class="key" data-festival="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg>Twinkle</button>
+          </div>
+        </div>
+
+      </div><!-- /#tabConsole -->
+
+      <div class="tabview" id="tabLog">
+        <div class="module">
+          <div class="module-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 19V9M12 19V5M17 19v-7"/></svg>
+            <h2>Signal log</h2>
+          </div>
+          <div class="legend-row">
+            <span><i style="background:var(--amber)"></i>Temp &deg;C</span>
+            <span><i style="background:var(--cyan)"></i>Humidity %</span>
+            <span><i style="background:var(--magenta)"></i>Soil %</span>
+          </div>
+          <canvas id="historyChart" height="240"></canvas>
+          <div class="history-foot">
+            <span id="historyCount">0 readings</span>
+            <button class="btn-clear" onclick="clearHistory()">Clear</button>
+          </div>
+        </div>
+      </div><!-- /#tabLog -->
+
+    </div>
+  </div>
+
+  <div class="foot">UART &middot; 115200 baud &middot; Aries link</div>
 </div>
 
 <script>
@@ -485,7 +425,6 @@ const wsUrl = `${wsProtocol}//${location.host}/ws?role=dashboard` + (TOKEN ? `&t
 
 let socket;
 let reconnectDelay = 1000;
-let lastValues = { temp: '--', hum: '--', soil: '--' };
 
 function connect() {
   socket = new WebSocket(wsUrl);
@@ -507,7 +446,7 @@ function connect() {
 function setConn(ok) {
   const pill = document.getElementById('connStatus');
   document.getElementById('connText').textContent = ok ? 'Live' : 'Reconnecting';
-  pill.className = 'status-pill' + (ok ? ' ok' : '');
+  pill.className = 'link-pill' + (ok ? ' ok' : '');
 }
 
 function updateSensors(msg) {
@@ -517,145 +456,93 @@ function updateSensors(msg) {
   recordHistory(msg.temp, msg.hum, msg.soil);
 }
 
-// ---------- Tabs ----------
-document.querySelectorAll('#topTabs .tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#topTabs .tab-btn').forEach(b => {
-      b.classList.remove('active'); b.setAttribute('aria-selected', 'false');
-    });
-    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
-    document.getElementById('tabControl').classList.toggle('active', btn.dataset.tab === 'control');
-    document.getElementById('tabHistory').classList.toggle('active', btn.dataset.tab === 'history');
-    if (btn.dataset.tab === 'history') drawHistoryChart();
-  });
-});
-
-// ---------- Sensor history graph ----------
-// Kept in memory only (no localStorage — see artifact/browser-storage
-// notes), capped so the chart stays readable and the array doesn't
-// grow unbounded during a long session.
-const HISTORY_MAX = 120;
-const history = { t: [], temp: [], hum: [], soil: [] };
-
-function recordHistory(temp, hum, soil) {
-  let nTemp = parseFloat(temp), nHum = parseFloat(hum), nSoil = parseFloat(soil);
-  // Firmware sends -1 for a failed/invalid DHT11 or soil-probe read —
-  // treat that as "no data" (a gap in the line) rather than a real value.
-  if (isNaN(nTemp) || nTemp < 0) nTemp = NaN;
-  if (isNaN(nHum) || nHum < 0) nHum = NaN;
-  if (isNaN(nSoil) || nSoil < 0) nSoil = NaN;
-  if (isNaN(nTemp) && isNaN(nHum) && isNaN(nSoil)) return; // nothing usable yet
-  history.t.push(Date.now());
-  history.temp.push(isNaN(nTemp) ? null : nTemp);
-  history.hum.push(isNaN(nHum) ? null : nHum);
-  history.soil.push(isNaN(nSoil) ? null : nSoil);
-  if (history.t.length > HISTORY_MAX) {
-    history.t.shift(); history.temp.shift(); history.hum.shift(); history.soil.shift();
-  }
-  document.getElementById('historyCount').textContent = history.t.length + ' readings';
-  if (document.getElementById('tabHistory').classList.contains('active') ||
-      window.matchMedia('(min-width: 860px)').matches) {
-    drawHistoryChart();
-  }
-}
-
-function clearHistory() {
-  history.t.length = 0; history.temp.length = 0; history.hum.length = 0; history.soil.length = 0;
-  document.getElementById('historyCount').textContent = '0 readings';
-  drawHistoryChart();
-}
-
-function drawHistoryChart() {
-  const canvas = document.getElementById('historyChart');
-  const wrap = canvas.parentElement;
-  const cssWidth = wrap.clientWidth;
-  const cssHeight = 220;
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = cssWidth * dpr;
-  canvas.height = cssHeight * dpr;
-  canvas.style.width = cssWidth + 'px';
-  canvas.style.height = cssHeight + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cssWidth, cssHeight);
-
-  const pad = { l: 30, r: 8, t: 10, b: 18 };
-  const plotW = cssWidth - pad.l - pad.r;
-  const plotH = cssHeight - pad.t - pad.b;
-
-  if (history.t.length < 2) {
-    ctx.fillStyle = 'rgba(124,139,171,0.7)';
-    ctx.font = '12px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Waiting for sensor readings…', cssWidth / 2, cssHeight / 2);
-    return;
-  }
-
-  // Shared 0-100 vertical scale fits Temp(°C), Humidity(%) and Soil(%)
-  // on one chart without per-series rescaling.
-  const yMin = 0, yMax = 100;
-
-  // Gridlines
-  ctx.strokeStyle = 'rgba(43,54,80,0.7)';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = 'rgba(124,139,171,0.8)';
-  ctx.font = '9px JetBrains Mono, monospace';
-  ctx.textAlign = 'right';
-  [0, 25, 50, 75, 100].forEach(v => {
-    const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
-    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssWidth - pad.r, y); ctx.stroke();
-    ctx.fillText(String(v), pad.l - 4, y + 3);
-  });
-
-  function plotSeries(values, color) {
-    ctx.beginPath();
-    let started = false;
-    values.forEach((v, i) => {
-      const x = pad.l + (i / (values.length - 1)) * plotW;
-      if (v === null) { started = false; return; }
-      const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
-      if (!started) { ctx.moveTo(x, y); started = true; }
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-  }
-
-  plotSeries(history.temp, getCssVar('--amber'));
-  plotSeries(history.hum, getCssVar('--cyan'));
-  plotSeries(history.soil, getCssVar('--magenta'));
-}
-
-function getCssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-window.addEventListener('resize', () => {
-  if (document.getElementById('tabHistory').classList.contains('active') ||
-      window.matchMedia('(min-width: 860px)').matches) {
-    drawHistoryChart();
-  }
-});
 function flashIfChanged(cardId, valId, newVal) {
   const el = document.getElementById(valId);
   const card = document.getElementById(cardId);
   if (el.textContent !== String(newVal)) {
     el.textContent = newVal;
     card.classList.add('flash');
-    setTimeout(() => card.classList.remove('flash'), 500);
+    setTimeout(() => card.classList.remove('flash'), 550);
   }
 }
 
 function sendCmd(cmd) {
   if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ cmd }));
+  pulseMirror();
 }
 
-document.querySelectorAll('#modeButtons .ibtn').forEach(btn => {
+// ---------- Live matrix mirror (hero signature element) ----------
+// A small div grid that behaves like the physical wall's own twinkle
+// pattern (same decay-and-reignite idea as the firmware's festival
+// mode) and sweeps a light-wave across itself as visual acknowledgment
+// whenever a command goes out over the link.
+const MIRROR_COLS = 56, MIRROR_ROWS = 9;
+const mirrorEl = document.getElementById('matrixMirror');
+mirrorEl.style.gridTemplateColumns = `repeat(${MIRROR_COLS}, 1fr)`;
+const mirrorCells = [];
+const PALETTE = ['95,225,232', '255,87,198', '255,194,75']; // cyan, magenta, amber
+for (let i = 0; i < MIRROR_COLS * MIRROR_ROWS; i++) {
+  const d = document.createElement('div');
+  d.className = 'px';
+  mirrorEl.appendChild(d);
+  mirrorCells.push({ el: d, b: 0, color: PALETTE[0] });
+}
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tickMirror() {
+  mirrorCells.forEach(c => {
+    if (c.b > 0) {
+      c.b -= 13;
+      if (c.b < 0) c.b = 0;
+      if (c.b > 0) {
+        c.el.style.background = `rgba(${c.color},${0.15 + (c.b / 150) * 0.85})`;
+        c.el.style.boxShadow = `0 0 ${Math.max(2, c.b / 24)}px rgba(${c.color},${c.b / 220})`;
+      } else {
+        c.el.style.background = '#141922';
+        c.el.style.boxShadow = 'none';
+      }
+    }
+  });
+  for (let i = 0; i < 3; i++) {
+    const c = mirrorCells[Math.floor(Math.random() * mirrorCells.length)];
+    c.b = 150;
+    c.color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+  }
+}
+if (!reduceMotion) setInterval(tickMirror, 90);
+
+function pulseMirror() {
+  if (reduceMotion) return;
+  for (let col = 0; col < MIRROR_COLS; col++) {
+    setTimeout(() => {
+      for (let row = 0; row < MIRROR_ROWS; row++) {
+        const c = mirrorCells[row * MIRROR_COLS + col];
+        c.b = 150;
+        c.color = PALETTE[2];
+      }
+    }, col * 6);
+  }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('#tabStrip button').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#modeButtons .ibtn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#tabStrip button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    document.getElementById('tabConsole').classList.toggle('active', btn.dataset.tab === 'console');
+    document.getElementById('tabLog').classList.toggle('active', btn.dataset.tab === 'log');
+    if (btn.dataset.tab === 'log') drawHistoryChart();
+  });
+});
+
+// ---------- Mode / figure / festival keys ----------
+const MODE_NAMES = { 0:'Off', 1:'Scroll', 2:'Flag', 3:'EQ', 4:'Solid', 5:'Festival', 6:'Figures', 7:'Temp/Hum', 8:'Soil' };
+document.querySelectorAll('#modeButtons .key').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#modeButtons .key').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('heroModeName').textContent = MODE_NAMES[btn.dataset.mode] || '—';
     sendCmd(btn.dataset.mode);
   });
 });
@@ -669,25 +556,25 @@ document.querySelectorAll('#sizeButtons .chip').forEach(btn => {
 });
 document.querySelector('#sizeButtons .chip[data-size="1"]').classList.add('active');
 
-document.querySelectorAll('#figureModeButtons .chip').forEach(btn => {
+document.querySelectorAll('#figureModeButtons button').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#figureModeButtons .chip').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#figureModeButtons button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     sendCmd('FIGUREMODE:' + btn.dataset.figmode);
   });
 });
 
-document.querySelectorAll('#figureButtons .ibtn').forEach(btn => {
+document.querySelectorAll('#figureButtons .key').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#figureButtons .ibtn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#figureButtons .key').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     sendCmd('FIGURE:' + btn.dataset.figure);
   });
 });
 
-document.querySelectorAll('#festivalButtons .ibtn').forEach(btn => {
+document.querySelectorAll('#festivalButtons .key').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('#festivalButtons .ibtn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#festivalButtons .key').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     sendCmd('FESTIVAL:' + btn.dataset.festival);
   });
@@ -717,6 +604,101 @@ function sendColor(hex) {
   document.querySelectorAll('#presetSwatches .swatch').forEach(b => b.classList.remove('active'));
   sendCmd('COLOR:' + hex.replace('#', '').toUpperCase());
 }
+
+// ---------- Sensor history graph ----------
+const HISTORY_MAX = 120;
+const history = { t: [], temp: [], hum: [], soil: [] };
+
+function recordHistory(temp, hum, soil) {
+  let nTemp = parseFloat(temp), nHum = parseFloat(hum), nSoil = parseFloat(soil);
+  if (isNaN(nTemp) || nTemp < 0) nTemp = NaN;
+  if (isNaN(nHum) || nHum < 0) nHum = NaN;
+  if (isNaN(nSoil) || nSoil < 0) nSoil = NaN;
+  if (isNaN(nTemp) && isNaN(nHum) && isNaN(nSoil)) return;
+  history.t.push(Date.now());
+  history.temp.push(isNaN(nTemp) ? null : nTemp);
+  history.hum.push(isNaN(nHum) ? null : nHum);
+  history.soil.push(isNaN(nSoil) ? null : nSoil);
+  if (history.t.length > HISTORY_MAX) {
+    history.t.shift(); history.temp.shift(); history.hum.shift(); history.soil.shift();
+  }
+  document.getElementById('historyCount').textContent = history.t.length + ' readings';
+  if (document.getElementById('tabLog').classList.contains('active')) drawHistoryChart();
+}
+
+function clearHistory() {
+  history.t.length = 0; history.temp.length = 0; history.hum.length = 0; history.soil.length = 0;
+  document.getElementById('historyCount').textContent = '0 readings';
+  drawHistoryChart();
+}
+
+function drawHistoryChart() {
+  const canvas = document.getElementById('historyChart');
+  const wrap = canvas.parentElement;
+  const cssWidth = wrap.clientWidth;
+  const cssHeight = 240;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  canvas.style.width = cssWidth + 'px';
+  canvas.style.height = cssHeight + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const pad = { l: 30, r: 10, t: 12, b: 18 };
+  const plotW = cssWidth - pad.l - pad.r;
+  const plotH = cssHeight - pad.t - pad.b;
+
+  if (history.t.length < 2) {
+    ctx.fillStyle = 'rgba(124,138,160,0.7)';
+    ctx.font = '12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Waiting for sensor readings…', cssWidth / 2, cssHeight / 2);
+    return;
+  }
+
+  const yMin = 0, yMax = 100;
+
+  ctx.strokeStyle = 'rgba(35,43,56,0.9)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(124,138,160,0.85)';
+  ctx.font = '9px JetBrains Mono, monospace';
+  ctx.textAlign = 'right';
+  [0, 25, 50, 75, 100].forEach(v => {
+    const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cssWidth - pad.r, y); ctx.stroke();
+    ctx.fillText(String(v), pad.l - 5, y + 3);
+  });
+
+  function plotSeries(values, color) {
+    ctx.beginPath();
+    let started = false;
+    values.forEach((v, i) => {
+      const x = pad.l + (i / (values.length - 1)) * plotW;
+      if (v === null) { started = false; return; }
+      const y = pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  plotSeries(history.temp, getCssVar('--amber'));
+  plotSeries(history.hum, getCssVar('--cyan'));
+  plotSeries(history.soil, getCssVar('--magenta'));
+}
+
+function getCssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('tabLog').classList.contains('active')) drawHistoryChart();
+});
 
 connect();
 </script>
